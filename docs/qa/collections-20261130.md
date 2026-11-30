@@ -55,4 +55,23 @@ y conflicto con Hyper-V. No se modificó la configuración del equipo para evita
 El único ADB disponible inicialmente era un teléfono físico; no se instaló ni
 ejecutó instrumentación allí. Pendiente ejecutar Room/UI en un emulador operativo
 y confirmar el caso concreto del cliente después de una actualización autorizada.
-No se publicó APK, no se desplegó ni se registró ningún cobro real.
+En esa primera verificación no se publicó APK ni se registró ningún cobro real.
+
+## Publicación autorizada posteriormente
+
+El usuario autorizó publicar y sustituir la APK anterior. Se publicó1.0.140,
+código141, paquete `com.bsolutions.micatalogo`, release no debuggable con
+el certificado existente. El helper de firma volvió a ejecutar las pruebas JVM
+y compiló la release correctamente.
+
+- URL: `https://micatalogo.bsolutions.dev/downloads/bspos-1.0.140-release.apk`
+- SHA256: `12f7cd698361b7c6543c8075e4b2003757fee9eb148edbf61741b0738e8d7447`
+- Tamaño:84101952 bytes.
+- APK descargada públicamente y verificada de nuevo: paquete, versión, firma,
+  SHA y tamaño coincidentes.
+- La APK anterior1.0.139 ya estaba ausente antes de este despliegue (HTTP404
+  y carpeta pública sin APKs). Al finalizar sólo está publicada la nueva.
+- Manifiesto anterior respaldado y comprobado en almacenamiento privado del VPS.
+- Usuarios14 y tiendas12, con hashes de IDs idénticos antes y después.
+- Sin migraciones, seeders, cambios de datos ni instalación en teléfono físico.
+- La prueba Room/UI continúa pendiente por el problema de aceleración descrito.
