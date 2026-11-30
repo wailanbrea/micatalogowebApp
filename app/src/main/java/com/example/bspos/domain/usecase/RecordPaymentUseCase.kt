@@ -42,7 +42,9 @@ class RecordPaymentUseCase @Inject constructor(
             val id = UUID.randomUUID()
             val amount = request.allocations.sumOf { it.amount }
             val customer = checkNotNull(customers.findCustomer(request.customerId,shop)) { "Customer not found in shop" }
-            require(customer.deletedAt == null && customer.isActive && amount > 0 && amount <= customer.balance)
+            require(customer.deletedAt == null && customer.isActive) { "El cliente está inactivo." }
+            require(amount > 0) { "El monto a cobrar debe ser mayor que cero." }
+            require(amount <= customer.balance) { "El monto supera el saldo pendiente del cliente. Actualiza los cobros antes de reintentar." }
             val remoteShops = request.allocations.map { saleOutbox.shopForSale(it.saleId) }
             val remoteCount = remoteShops.count { it != null }
             require(remoteShops.all { it==null || it==shop }) { "La venta pertenece a otra tienda" }

@@ -22,7 +22,17 @@ import java.util.UUID
   require(allocations.all{it.tenant.shopId==null||it.tenant.shopId==shop}){"Asignación de otra tienda"}
   require(allocations.map{it.saleId}.distinct().size==allocations.size&&allocations.all{it.paymentId==payment.id&&it.allocatedAmount>0})
   require(allocations.sumOf{it.allocatedAmount}==payment.amount)
-  allocations.forEach{val sale=checkNotNull(findSale(it.saleId,shop)){"Sale not found in shop"};require(sale.customerId==payment.customerId&&sale.status==SaleStatus.COMPLETED&&it.allocatedAmount<=sale.pendingAmount-allocatedAmount(it.saleId,shop))}
+  allocations.forEach { allocation ->
+   val sale = checkNotNull(findSale(allocation.saleId, shop)) { "La factura no pertenece a la tienda activa." }
+   require(sale.customerId == payment.customerId) { "La factura no pertenece al cliente seleccionado." }
+   require(sale.status == SaleStatus.COMPLETED) { "No se puede cobrar una factura anulada." }
+   // pendingAmount already reflects previous collections. Subtracting allocations
+   // again rejects valid second payments (e.g. 3250 - 1350 leaves 1900, not 550).
+   require(allocation.allocatedAmount <= sale.pendingAmount &&
+       allocation.allocatedAmount <= sale.total - allocatedAmount(allocation.saleId, shop)) {
+    "El monto supera el saldo pendiente de la factura. Actualiza los cobros antes de reintentar."
+   }
+  }
   insertPayment(payment);insertAllocations(allocations.map{it.copy(tenant=TenantMetadata.assigned(shop))})
  }
 }
